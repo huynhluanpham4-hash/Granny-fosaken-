@@ -1,0 +1,27 @@
+name: Build APK
+on: workflow_dispatch
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.7
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gop cac phan
+        run: for f in GrannyMini_phan*.zip; do unzip -o -q "$f"; done
+      - name: Chuan bi Godot
+        run: |
+          mkdir -p ~/.config ~/.local/share/godot/export_templates
+          mv /root/.config/godot ~/.config/godot
+          mv /root/.local/share/godot/export_templates/4.7.stable ~/.local/share/godot/export_templates/
+      - name: Xuat APK
+        run: |
+          mkdir -p out
+          cd GrannyMini
+          godot --headless --import
+          godot --headless --export-debug "Android" ../out/granny.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: granny-apk
+          path: out/granny.apk
